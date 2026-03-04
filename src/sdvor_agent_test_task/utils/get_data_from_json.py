@@ -13,7 +13,7 @@ def accumulate_all_snapshots(series_data):
     )
 
 
-videos_json_path = Path(__file__).parents[2] / "videos.json"
+videos_json_path = Path(__file__).parents[3] / "videos.json"
 js = json.loads(videos_json_path.read_text())
 videos = js["videos"]
 

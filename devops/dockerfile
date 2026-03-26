@@ -1,0 +1,10 @@
+FROM python:3.13.9 AS python-base
+WORKDIR  /app
+COPY README.md poetry.lock pyproject.toml ./
+RUN pip3 install poetry && \
+    poetry config virtualenvs.in-project true
+
+COPY src ./src
+RUN poetry install
+CMD ["sleep", "infinity"]
+# CMD ["gunicorn", "-w", "4", "-k", "uvicorn.workers.UvicornWorker", "main:app", "--bind", "0.0.0.0:8000"]

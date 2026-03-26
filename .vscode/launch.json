@@ -1,0 +1,72 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "pytets: run tests",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "poetry",
+            "args": [
+                "run",
+                "pytest",
+                "tests/test_creators.py",
+                "-v"
+            ]
+        },
+        {
+            "name": "FastApi: service run",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "poetry",
+            "args": [
+                "run",
+                "uvicorn",
+                "src.sdvor_agent_test_task.main:app",
+                "--reload",
+                "--host",
+                "0.0.0.0",
+                "--port",
+                "8000"
+            ]
+        },
+        {
+            "name": "Alembic upgrade",
+            "type":"debugpy",
+            "request": "launch",
+            "module": "alembic",
+            "args": [
+                "upgrade", 
+                "${input:message}"
+            ]            
+        },
+        {
+            "name": "Alembic downgrade",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "alembic",
+            "args": [
+                "downgrade",
+                "${input:message}",
+            ]
+        },
+        {
+            "name": "Alembic generate revision",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "alembic",
+            "args": [
+                "revision",
+                "--autogenerate",
+                "-m",
+                "${input:message}",
+            ]
+        }
+    ],
+    "inputs": [
+        {
+            "id": "message",
+            "description": "",
+            "type": "promptString"
+        }
+    ]
+}

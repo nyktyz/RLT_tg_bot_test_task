@@ -30,7 +30,7 @@ async def get_videos(
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=exc
+            detail=str(exc)
         )
 
 
@@ -54,7 +54,7 @@ async def create_video(
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=exc
+            detail=str(exc)
         )
 
 
@@ -85,7 +85,7 @@ async def change_video(
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=exc
+            detail=str(exc)
         )
 
 
@@ -105,7 +105,7 @@ async def delete_videos(
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=exc
+            detail=str(exc)
         )
 
 
@@ -130,7 +130,7 @@ async def get_video_snapshots(
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=exc
+            detail=str(exc)
         )
 
 
@@ -157,7 +157,7 @@ async def create_video_snapshots(
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=exc
+            detail=str(exc)
         )
 
 
@@ -190,7 +190,7 @@ async def change_video_snapshots(
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=exc
+            detail=str(exc)
         )
 
 
@@ -214,6 +214,6 @@ async def delete_video_snapshots(
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=exc
+            detail=str(exc)
         )
     

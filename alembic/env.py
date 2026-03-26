@@ -26,8 +26,8 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
 
-database = importlib.import_module("rlt_tg_bot_test_task.database", str(p))
-importlib.import_module("rlt_tg_bot_test_task.models", str(p))
+database = importlib.import_module("sdvor_agent_test_task.database", str(p))
+importlib.import_module("sdvor_agent_test_task.models", str(p))
 target_metadata = database.Base.metadata
 
 # other values from the config, defined by the needs of env.py,
@@ -35,8 +35,8 @@ target_metadata = database.Base.metadata
 # my_important_option = config.get_main_option("my_important_option")
 # ... etc.
 
-settings = importlib.import_module("rlt_tg_bot_test_task.config", str(p)).settings
-database_url = settings.database_settings.database_url
+settings = importlib.import_module("sdvor_agent_test_task.settings", str(p)).settings
+database_url = settings.database_settings.url
 
 
 def run_migrations_offline() -> None:

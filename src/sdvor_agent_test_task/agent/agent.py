@@ -8,13 +8,13 @@ from langchain_community.agent_toolkits import SQLDatabaseToolkit
 from langchain_community.utilities import SQLDatabase
 
 from sdvor_agent_test_task.utils import agent_utils
-from sdvor_agent_test_task.config import settings
+from sdvor_agent_test_task.settings import settings
 
 
 class SQLAgent:
 
     def __init__(self):
-        self.db = SQLDatabase.from_uri(settings.database_settings.database_url)
+        self.db = SQLDatabase.from_uri(settings.database_settings.url)
         self.llm = init_chat_model(
             model=settings.llm_settings.model_name,
             model_provider=settings.llm_settings.model_provider,

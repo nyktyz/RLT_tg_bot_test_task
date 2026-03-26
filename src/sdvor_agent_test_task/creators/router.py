@@ -1,7 +1,8 @@
-from uuid import UUID
+from uuid import UUID, uuid4
 from typing import Annotated
 
 from sqlalchemy.orm import Session
+from sqlalchemy.orm import exc
 from sqlalchemy import select, insert, update, delete
 from fastapi import APIRouter, Depends, HTTPException, status
 
@@ -27,9 +28,38 @@ async def get_creators(
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=exc
+            detail=str(exc)
         )
         
+
+@router.get("/get_creator_by_id/{creator_id}")
+async def get_creator_by_id(
+    creator_id: UUID,
+    session: Annotated[Session, Depends(get_db_session)]
+) -> creators_schemas.CreatorWithId:
+    try:
+        creator: creators_models.Creators = session.scalar(
+            select(creators_models.Creators)
+            .where(creators_models.Creators.id == creator_id)
+        )
+
+        if creator is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Creator with id {creator_id} not found"
+            )
+
+        return creators_schemas.CreatorWithId(
+            id=creator.id, name=creator.name
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc)
+        )
+
 
 @router.post("/create")
 async def create_creators(
@@ -38,20 +68,32 @@ async def create_creators(
 ) -> creators_schemas.PostCreateCreatorsResponse:
     creators = []
     try:
-        creators_to_create = [creator.model_dump(exclude_none=True) for creator in data.creators]
-        db_result = session.scalars(
-            insert(creators_models.Creators)
-            .returning(creators_models.Creators),
-            creators_to_create
-        ).all()
-        for row in db_result:
-            row = {column.name: getattr(row, column.name) for column in row.__table__.columns}
-            creators.append(creators_schemas.CreatorWithId.model_validate(row))
-        return creators_schemas.PostCreateCreatorsResponse(creators=creators)
+        for creator_data in data.creators:
+            creator = creators_models.Creators(
+                id=uuid4(),
+                name=creator_data.name
+            )
+            session.add(creator)
+            creators.append(creator)
+
+        session.commit()
+
+        result_creators = []
+        for creator in creators:
+            result_creators.append(
+                creators_schemas.CreatorWithId.model_validate(
+                    {
+                        column.name: getattr(creator, column.name)
+                        for column in creator.__table__.columns
+                    }
+                )
+            )
+
+        return creators_schemas.PostCreateCreatorsResponse(creators=result_creators)
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=exc
+            detail=str(exc)
         )
 
 
@@ -64,13 +106,27 @@ async def change_creator(
     creator_params = data.model_dump(exclude_none=True).get("creator_params")
     assert creator_params
     creator_params["id"] = creator_id
+
     try:
+        existing_creator = session.scalar(
+            select(creators_models.Creators)
+            .where(creators_models.Creators.id == creator_id)
+        )
+
+        if existing_creator is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Creator with id {creator_id} not found"
+            )
+
         session.execute(
             update(creators_models.Creators),
             [creator_params],
         )
         updated_creator = session.get(creators_models.Creators, creator_id)
         assert updated_creator
+        session.commit()
+
         return creators_schemas.PatchChangeCreatorResponse(
             creator=creators_schemas.CreatorWithId.model_validate(
                 {
@@ -79,10 +135,12 @@ async def change_creator(
                 }
             )
         )
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=exc
+            detail=str(exc)
         )
 
 
@@ -90,17 +148,17 @@ async def change_creator(
 async def delete_creators(
     data: creators_schemas.DeleteCreators,
     session: Annotated[Session, Depends(get_db_session)]
-
 ):
     try:
         session.execute(
             delete(creators_models.Creators)
             .where(creators_models.Creators.id.in_(data.creators_ids))
         )
+        session.commit()
         return
 
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=exc
+            detail=str(exc)
         )
